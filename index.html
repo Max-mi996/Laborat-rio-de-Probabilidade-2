@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório Interativo de Probabilidade</title>
+    <!-- Tailwind CSS para design moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para ícones expressivos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Efeito de rotação 3D para moedas */
+        .coin-container {
+            perspective: 1000px;
+        }
+        .coin {
+            width: 120px;
+            height: 120px;
+            transition: transform 0.6s ease-out;
+            transform-style: preserve-3d;
+        }
+        .coin.flip-cara {
+            transform: rotateY(1800deg); /* Várias voltas terminando em cara */
+        }
+        .coin.flip-coroa {
+            transform: rotateY(1980deg); /* Várias voltas terminando em coroa */
+        }
+        .coin-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.25rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+        .coin-back {
+            transform: rotateY(180deg);
+        }
+        /* Transição suave de Abas */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- Cabeçalho Principal -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-lg shadow-indigo-500/30">
+                    <i class="fa-solid fa-chart-pie text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-extrabold tracking-tight text-white">Probabilidade Ativa</h1>
+                    <p class="text-xs text-slate-400">Prática, visualização matemática e teoria dinâmica</p>
+                </div>
+            </div>
+            
+            <!-- Abas do Painel -->
+            <nav class="flex flex-wrap gap-1 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                <button onclick="switchTab('calculos')" id="btn-tab-calculos" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all bg-indigo-600 text-white shadow-sm">
+                    <i class="fa-solid fa-calculator mr-1.5"></i> Cálculos Guia
+                </button>
+                <button onclick="switchTab('moedas')" id="btn-tab-moedas" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-circle-dollar-to-slot mr-1.5"></i> Moedas
+                </button>
+                <button onclick="switchTab('dados')" id="btn-tab-dados" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-dice mr-1.5"></i> Dados
+                </button>
+                <button onclick="switchTab('roleta')" id="btn-tab-roleta" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-spinner mr-1.5"></i> Roleta
+                </button>
+                <button onclick="switchTab('monty')" id="btn-tab-monty" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all">
+                    <i class="fa-solid fa-door-closed mr-1.5"></i> Monty Hall
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:px-6 lg:px-8">
+
+        <!-- NOVA SEÇÃO: CÁLCULOS E REGRAS (ADICIONADA COMO HOME/PADRÃO) -->
+        <section id="tab-calculos" class="tab-content active space-y-8">
+            <!-- Introdução da Seção -->
+            <div class="bg-gradient-to-r from-indigo-950/40 to-slate-950 p-6 rounded-2xl border border-indigo-500/10 text-center sm:text-left">
+                <h2 class="text-2xl font-black text-white flex flex-col sm:flex-row items-center gap-2">
+                    <span class="bg-indigo-500/20 text-indigo-400 px-3 py-1 rounded-lg text-sm font-bold uppercase">Teoria na Prática</span>
+                    Como Calculamos Probabilidades?
+                </h2>
+                <p class="text-slate-400 text-sm mt-2 max-w-3xl">
+                    Utilize os três simuladores interativos abaixo para demonstrar visualmente o Cálculo Clássico, a Regra da Adição (união) e as Regras de Multiplicação (eventos independentes e probabilidade condicional).
+                </p>
+            </div>
+
+            <!-- SUB-SEÇÃO 1: CÁLCULO CLÁSSICO (URNA) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs">1</span>
+                            <h3 class="text-lg font-bold text-white">Fórmula de Laplace (Básico)</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Sorteando 1 única bola aleatória da urna abaixo.</p>
+
+                        <!-- Controles de Bolas na Urna -->
+                        <div class="space-y-4 mt-6">
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500"></span> Bolas Vermelhas</span>
+                                    <span id="label-val-red" class="font-bold text-red-400">4</span>
+                                </label>
+                                <input type="range" id="input-red-balls" min="0" max="10" value="4" oninput="updateLaplaceCalculator()" class="w-full accent-red-500 bg-slate-800 rounded-lg appearance-none h-2">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Bolas Azuis</span>
+                                    <span id="label-val-blue" class="font-bold text-blue-400">6</span>
+                                </label>
+                                <input type="range" id="input-blue-balls" min="0" max="10" value="6" oninput="updateLaplaceCalculator()" class="w-full accent-blue-500 bg-slate-800 rounded-lg appearance-none h-2">
+                            </div>
+                        </div>
+
+                        <!-- Renderização Visual da Urna -->
+                        <div class="mt-6">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-2">Visão de dentro da Urna</span>
+                            <div id="urn-visual-laplace" class="bg-slate-900 border-2 border-dashed border-slate-700 rounded-2xl p-4 min-h-[100px] flex flex-wrap gap-2 items-center justify-center">
+                                <!-- Bolinhas inseridas via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botão para Testar e Sortear -->
+                    <div class="mt-6 pt-4 border-t border-slate-900 flex items-center justify-between gap-4">
+                        <button onclick="drawOneLaplaceBall()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2 rounded-lg transition-all active:scale-95">
+                            Sortear Bola
+                        </button>
+                        <div id="laplace-draw-result" class="text-xs font-semibold text-slate-400">
+                            Nenhum sorteio feito
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel Matemático da Urna -->
+                <div class="lg:col-span-7 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-indigo-400 mb-4">Construção Matemática da Probabilidade</h4>
+                        
+                        <div class="space-y-6">
+                            <!-- Definição Clássica -->
+                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+                                <div class="text-xs text-slate-400 font-semibold mb-2">Fórmula Geral:</div>
+                                <div class="flex items-center justify-center gap-4 py-2">
+                                    <span class="text-sm font-bold text-slate-200">P(Vermelha) =</span>
+                                    <div class="flex flex-col items-center">
+                                        <span class="text-xs font-bold text-red-400 border-b border-slate-400 pb-1 px-2" id="formula-numerator">Casos Favoráveis (Nº Vermelhas)</span>
+                                        <span class="text-xs font-bold text-slate-400 pt-1 px-2" id="formula-denominator">Casos Possíveis (Total na Urna)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Aplicação com Números reais -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+                                <div class="bg-slate-900 p-3 rounded-lg text-center border border-slate-850">
+                                    <span class="text-[10px] text-slate-500 font-bold block">FRAÇÃO</span>
+                                    <div class="flex items-center justify-center gap-2 mt-1">
+                                        <div class="flex flex-col items-center">
+                                            <span id="fraction-num" class="text-lg font-black text-red-400 leading-none">4</span>
+                                            <div class="w-8 h-[2px] bg-slate-500 my-1"></div>
+                                            <span id="fraction-den" class="text-lg font-black text-slate-300 leading-none">10</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-slate-900 p-3 rounded-lg text-center border border-slate-850">
+                                    <span class="text-[10px] text-slate-500 font-bold block">DIVISÃO DECIMAL</span>
+                                    <span id="decimal-result" class="text-2xl font-black text-indigo-400 mt-1 block">0.40</span>
+                                </div>
+
+                                <div class="bg-slate-900 p-3 rounded-lg text-center border border-slate-850">
+                                    <span class="text-[10px] text-slate-500 font-bold block">PORCENTAGEM</span>
+                                    <span id="percent-result" class="text-2xl font-black text-emerald-400 mt-1 block">40.0%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-slate-900/60 rounded-xl border border-slate-800/80 text-xs text-slate-400 flex items-start gap-2">
+                        <i class="fa-solid fa-graduation-cap text-indigo-400 mt-0.5"></i>
+                        <p>
+                            <strong class="text-slate-200">Explicação Pedagógica:</strong> Mostre que se houver 0 azuis, a chance de vermelha é 100% (evento certo). Se houver 0 vermelhas, a chance é 0% (evento impossível).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-SEÇÃO 2: REGRA DA ADIÇÃO (DIAGRAMA DE VENN) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Painel de Controles -->
+                <div class="lg:col-span-5 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs">2</span>
+                            <h3 class="text-lg font-bold text-white">Regra da Adição (União)</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-6">Analise a probabilidade de ocorrer o Evento A, o Evento B ou ambos simultaneamente (União).</p>
+
+                        <!-- Controles de Probabilidade de Venn -->
+                        <div class="space-y-4">
+                            <!-- Tipo de Evento -->
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tipo de Eventos</label>
+                                <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                                    <button onclick="setVennMutuallyExclusive(true)" id="btn-venn-mut-yes" class="py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all">
+                                        Mutuamente Excludentes
+                                    </button>
+                                    <button onclick="setVennMutuallyExclusive(false)" id="btn-venn-mut-no" class="py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all">
+                                        Não Excludentes
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Sliders de Tamanho -->
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span>P(A) - Círculo Esquerdo (Verde)</span>
+                                    <span id="label-venn-a" class="font-bold text-emerald-400">40%</span>
+                                </label>
+                                <input type="range" id="input-venn-a" min="10" max="80" value="40" oninput="updateVennCalculator()" class="w-full accent-emerald-500 bg-slate-800 rounded-lg appearance-none h-2">
+                            </div>
+
+                            <div id="container-venn-intersection">
+                                <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span>P(A ∩ B) - Interseção (Centro)</span>
+                                    <span id="label-venn-inter" class="font-bold text-amber-400">15%</span>
+                                </label>
+                                <input type="range" id="input-venn-inter" min="0" max="40" value="15" oninput="updateVennCalculator()" class="w-full accent-amber-500 bg-slate-800 rounded-lg appearance-none h-2">
+                            </div>
+
+                            <div>
+                                <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span>P(B) - Círculo Direito (Roxo)</span>
+                                    <span id="label-venn-b" class="font-bold text-purple-400">35%</span>
+                                </label>
+                                <input type="range" id="input-venn-b" min="10" max="80" value="35" oninput="updateVennCalculator()" class="w-full accent-purple-500 bg-slate-800 rounded-lg appearance-none h-2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-slate-900/40 border border-slate-850 rounded-xl text-xs text-slate-400">
+                        <strong class="text-amber-400">Atenção na Interseção:</strong> Em eventos não excludentes, se simplesmente somarmos A e B, a parte comum (interseção) é somada duas vezes! Por isso a fórmula subtrai esse termo.
+                    </div>
+                </div>
+
+                <!-- Painel de Visualização com SVG Venn -->
+                <div class="lg:col-span-7 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h4 class="text-sm font-bold uppercase tracking-wider text-indigo-400 mb-4">Diagrama de Venn Interativo</h4>
+                        
+                        <!-- Gráfico do Venn -->
+                        <div class="flex items-center justify-center bg-slate-900 rounded-2xl p-6 border border-slate-850 h-52 relative overflow-hidden">
+                            <svg width="100%" height="100%" viewBox="0 0 300 150" class="max-w-xs sm:max-w-md">
+                                <defs>
+                                    <!-- Máscara ou opacidades para interseção -->
+                                    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#10b981" stop-opacity="0.6" />
+                                        <stop offset="100%" stop-color="#a855f7" stop-opacity="0.6" />
+                                    </linearGradient>
+                                </defs>
+                                <!-- Retângulo do Espaço Amostral S -->
+                                <rect x="5" y="5" width="290" height="140" rx="10" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4,4"/>
+                                <text x="15" y="25" fill="#475569" font-size="10" font-weight="bold">S (Espaço Amostral)</text>
+
+                                <!-- Círculo A -->
+                                <circle id="svg-circle-a" cx="120" cy="80" r="45" fill="#10b981" fill-opacity="0.4" stroke="#10b981" stroke-width="2" />
+                                <text id="svg-text-a" x="90" y="80" fill="#a7f3d0" font-size="12" font-weight="bold" text-anchor="middle">A</text>
+
+                                <!-- Círculo B -->
+                                <circle id="svg-circle-b" cx="180" cy="80" r="45" fill="#a855f7" fill-opacity="0.4" stroke="#a855f7" stroke-width="2" />
+                                <text id="svg-text-b" x="210" y="80" fill="#f3e8ff" font-size="12" font-weight="bold" text-anchor="middle">B</text>
+
+                                <!-- Região da Interseção (Sobreposição meramente para rotulagem) -->
+                                <text id="svg-text-inter" x="150" y="80" fill="#fef08a" font-size="9" font-weight="bold" text-anchor="middle" class="hidden">A∩B</text>
+                            </svg>
+                        </div>
+
+                        <!-- Aplicação da Fórmula -->
+                        <div class="mt-6 space-y-4">
+                            <div class="text-xs font-bold text-slate-300">Cálculo da União:</div>
+                            <div class="bg-slate-900 p-4 rounded-xl border border-indigo-950/40 text-center font-mono">
+                                <div class="text-slate-400 text-xs mb-1">Fórmula: P(A ∪ B) = P(A) + P(B) - P(A ∩ B)</div>
+                                <div class="text-base sm:text-lg text-slate-100 flex flex-wrap items-center justify-center gap-1.5 mt-2 font-bold">
+                                    <span>P(A ∪ B) =</span>
+                                    <span class="text-emerald-400" id="venn-calc-a">40%</span>
+                                    <span>+</span>
+                                    <span class="text-purple-400" id="venn-calc-b">35%</span>
+                                    <span class="text-slate-300" id="venn-calc-sign">-</span>
+                                    <span class="text-amber-400" id="venn-calc-inter">15%</span>
+                                    <span>=</span>
+                                    <span class="bg-indigo-600 px-2.5 py-0.5 rounded text-white" id="venn-calc-final">60%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-SEÇÃO 3: REGRA DA MULTIPLICAÇÃO & CONDICIONAL (ÁRVORE DE EVENTOS) -->
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-900 pb-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs">3</span>
+                            <h3 class="text-lg font-bold text-white">Regra da Multiplicação & Probabilidade Condicional</h3>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">Sorteando sucessivamente duas bolas da urna de forma sequencial (1ª Bola e 2ª Bola).</p>
+                    </div>
+
+                    <!-- Configuração do Tipo de Sorteio -->
+                    <div class="bg-slate-900 p-1 rounded-xl border border-slate-800 flex self-start md:self-auto">
+                        <button onclick="setTreeReplacement(true)" id="btn-tree-rep-yes" class="px-4 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all">
+                            Com Reposição (Independentes)
+                        </button>
+                        <button onclick="setTreeReplacement(false)" id="btn-tree-rep-no" class="px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all">
+                            Sem Reposição (Dependentes)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Configuração de Bolas para a Árvore -->
+                    <div class="lg:col-span-4 bg-slate-900 p-4 rounded-xl border border-slate-850 space-y-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Estoque Inicial</h4>
+                        
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-red-500"></span> Vermelhas</span>
+                                <span id="label-tree-red" class="font-bold text-red-400">3</span>
+                            </label>
+                            <input type="range" id="input-tree-red" min="1" max="6" value="3" oninput="updateTreeCalculator()" class="w-full accent-red-500 bg-slate-800 rounded-lg appearance-none h-2">
+                        </div>
+
+                        <div>
+                            <label class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Azuis</span>
+                                <span id="label-tree-blue" class="font-bold text-blue-400">3</span>
+                            </label>
+                            <input type="range" id="input-tree-blue" min="1" max="6" value="3" oninput="updateTreeCalculator()" class="w-full accent-blue-500 bg-slate-800 rounded-lg appearance-none h-2">
+                        </div>
+
+                        <div class="bg-slate-950 p-3 rounded-lg text-xs space-y-2 text-slate-400 border border-slate-800">
+                            <span class="font-bold text-slate-300 block">Exemplo do Cálculo:</span>
+                            <p id="tree-math-text">
+                                Qual a chance de tirar <strong class="text-red-400">Vermelha e Vermelha</strong>?
+                            </p>
+                            <div class="bg-slate-900 p-2 rounded font-mono text-[11px] text-center text-emerald-400" id="tree-math-formula">
+                                P(V₁ ∩ V₂) = P(V₁) × P(V₂|V₁) = 3/6 × 2/5 = 20%
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Representação Visual da Árvore de Probabilidades -->
+                    <div class="lg:col-span-8 overflow-x-auto">
+                        <div class="min-w-[600px] bg-slate-900 rounded-xl p-4 border border-slate-850 relative">
+                            <!-- Cabeçalho das Colunas -->
+                            <div class="grid grid-cols-3 text-center text-[10px] uppercase font-bold tracking-wider text-slate-500 mb-4">
+                                <div>Urna Inicial</div>
+                                <div>1º Sorteio</div>
+                                <div>2º Sorteio (Condicional)</div>
+                            </div>
+
+                            <!-- Linhas da Árvore Desenhas com HTML/CSS -->
+                            <div class="flex items-center justify-between gap-2 h-64 relative font-sans text-xs">
+                                
+                                <!-- Raiz (Urna Original) -->
+                                <div class="w-1/4 flex flex-col items-center justify-center h-full z-10">
+                                    <div class="bg-slate-950 border-2 border-slate-800 p-3 rounded-xl text-center">
+                                        <i class="fa-solid fa-box-open text-indigo-400 text-lg"></i>
+                                        <span class="block font-bold text-[10px] mt-1 text-slate-300" id="tree-root-label">6 Bolas</span>
+                                    </div>
+                                </div>
+
+                                <!-- Divisor de Ramos (Ramo Vermelho e Azul) -->
+                                <div class="w-3/4 flex flex-col justify-between h-full relative">
+                                    
+                                    <!-- RAMO SUPERIOR (Tirar Vermelha na 1ª) -->
+                                    <div class="flex items-center justify-between h-1/2 border-b border-dashed border-slate-850 pb-2">
+                                        <!-- Nó 1: Vermelho -->
+                                        <div class="flex flex-col items-center justify-center pl-4 relative z-10">
+                                            <span class="text-[10px] bg-red-950/60 border border-red-500/30 text-red-400 px-2 py-0.5 rounded-full font-bold" id="tree-branch1-prob">P = 3/6</span>
+                                            <div class="w-8 h-8 rounded-full bg-red-500 border-2 border-white flex items-center justify-center text-white font-extrabold text-xs mt-1 shadow-md">V₁</div>
+                                        </div>
+
+                                        <!-- Sub-Ramos da 2ª Bolas (Vermelha após Vermelha OU Azul após Vermelha) -->
+                                        <div class="flex flex-col justify-around h-full w-2/3 pl-8">
+                                            <!-- V -> V -->
+                                            <div class="flex items-center justify-between py-1">
+                                                <div class="text-[10px] text-slate-400">
+                                                    <span>e depois</span> <strong class="text-red-400">V₂</strong> 
+                                                    <span class="bg-slate-950 px-1.5 py-0.5 rounded font-mono text-emerald-400 ml-1" id="tree-v-v-prob">P = 2/5</span>
+                                                </div>
+                                                <span class="text-[11px] font-bold text-slate-300 font-mono" id="tree-result-vv">Final = 20.0%</span>
+                                            </div>
+                                            <!-- V -> A -->
+                                            <div class="flex items-center justify-between py-1">
+                                                <div class="text-[10px] text-slate-400">
+                                                    <span>e depois</span> <strong class="text-blue-400">A₂</strong> 
+                                                    <span class="bg-slate-950 px-1.5 py-0.5 rounded font-mono text-indigo-400 ml-1" id="tree-v-a-prob">P = 3/5</span>
+                                                </div>
+                                                <span class="text-[11px] font-bold text-slate-400 font-mono" id="tree-result-va">Final = 30.0%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- RAMO INFERIOR (Tirar Azul na 1ª) -->
+                                    <div class="flex items-center justify-between h-1/2 pt-2">
+                                        <!-- Nó 2: Azul -->
+                                        <div class="flex flex-col items-center justify-center pl-4 relative z-10">
+                                            <span class="text-[10px] bg-blue-950/60 border border-blue-500/30 text-blue-400 px-2 py-0.5 rounded-full font-bold" id="tree-branch2-prob">P = 3/6</span>
+                                            <div class="w-8 h-8 rounded-full bg-blue-500 border-2 border-white flex items-center justify-center text-white font-extrabold text-xs mt-1 shadow-md">A₁</div>
+                                        </div>
+
+                                        <!-- Sub-Ramos da 2ª Bolas (Vermelha após Azul OU Azul após Azul) -->
+                                        <div class="flex flex-col justify-around h-full w-2/3 pl-8">
+                                            <!-- A -> V -->
+                                            <div class="flex items-center justify-between py-1">
+                                                <div class="text-[10px] text-slate-400">
+                                                    <span>e depois</span> <strong class="text-red-400">V₂</strong> 
+                                                    <span class="bg-slate-950 px-1.5 py-0.5 rounded font-mono text-emerald-400 ml-1" id="tree-a-v-prob">P = 3/5</span>
+                                                </div>
+                                                <span class="text-[11px] font-bold text-slate-400 font-mono" id="tree-result-av">Final = 30.0%</span>
+                                            </div>
+                                            <!-- A -> A -->
+                                            <div class="flex items-center justify-between py-1">
+                                                <div class="text-[10px] text-slate-400">
+                                                    <span>e depois</span> <strong class="text-blue-400">A₂</strong> 
+                                                    <span class="bg-slate-950 px-1.5 py-0.5 rounded font-mono text-indigo-400 ml-1" id="tree-a-a-prob">P = 2/5</span>
+                                                </div>
+                                                <span class="text-[11px] font-bold text-slate-300 font-mono" id="tree-result-aa">Final = 20.0%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: MOEDAS -->
+        <section id="tab-moedas" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Painel de Controle -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Experimento 01</span>
+                        <h2 class="text-2xl font-bold mt-1 text-white">Lançamento de Moedas</h2>
+                        <p class="text-slate-400 text-sm mt-2">
+                            Explore a frequência relativa. Quanto mais lançamentos realizamos, mais a probabilidade experimental se aproxima dos 50% teóricos (Lei dos Grandes Nós).
+                        </p>
+                        
+                        <!-- Moeda Interativa -->
+                        <div class="flex justify-center my-8">
+                            <div class="coin-container">
+                                <div id="interactive-coin" class="coin relative">
+                                    <!-- Cara -->
+                                    <div class="coin-face bg-gradient-to-tr from-amber-500 to-yellow-300 text-amber-950 border-4 border-yellow-200 flex flex-col">
+                                        <i class="fa-solid fa-crown text-3xl mb-1"></i>
+                                        <span class="text-xs uppercase tracking-wider font-extrabold">Cara</span>
+                                    </div>
+                                    <!-- Coroa -->
+                                    <div class="coin-face coin-back bg-gradient-to-tr from-slate-400 to-slate-200 text-slate-800 border-4 border-slate-100 flex flex-col">
+                                        <i class="fa-solid fa-leaf text-3xl mb-1"></i>
+                                        <span class="text-xs uppercase tracking-wider font-extrabold">Coroa</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="flipCoin()" id="btn-flip-one" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white py-3 px-4 rounded-xl font-bold text-sm transition-all shadow-lg shadow-indigo-600/20">
+                                Lançar 1x
+                            </button>
+                            <button onclick="simulateCoins(10)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +10
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="simulateCoins(100)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +100
+                            </button>
+                            <button onclick="simulateCoins(1000)" class="bg-slate-850 hover:bg-indigo-950 border border-indigo-500/30 active:scale-95 text-indigo-300 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +1000
+                            </button>
+                        </div>
+                        <button onclick="resetCoins()" class="w-full bg-red-950/40 hover:bg-red-900/60 border border-red-900/50 text-red-400 py-2.5 rounded-xl font-semibold text-xs transition-all uppercase tracking-wider">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Limpar Dados
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Painel de Resultados Estatísticos -->
+                <div class="lg:col-span-2 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-white mb-4">Resultados em Tempo Real</h3>
+                        
+                        <!-- Grande Contador -->
+                        <div class="grid grid-cols-3 gap-4 mb-6">
+                            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-center">
+                                <span class="text-xs text-slate-400 block mb-1">Total Lançamentos</span>
+                                <span id="coin-total" class="text-3xl font-extrabold text-white">0</span>
+                            </div>
+                            <div class="bg-amber-950/20 p-4 rounded-xl border border-amber-900/30 text-center">
+                                <span class="text-xs text-amber-400 block mb-1">Total Caras</span>
+                                <span id="coin-caras-count" class="text-3xl font-extrabold text-amber-400">0</span>
+                            </div>
+                            <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800 text-center">
+                                <span class="text-xs text-slate-300 block mb-1">Total Coroas</span>
+                                <span id="coin-coroas-count" class="text-3xl font-extrabold text-slate-300">0</span>
+                            </div>
+                        </div>
+
+                        <!-- Gráficos de Barra de Porcentagem -->
+                        <div class="space-y-6">
+                            <!-- Cara -->
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-2">
+                                    <span class="text-amber-400"><i class="fa-solid fa-crown mr-1"></i> Cara (Experimental)</span>
+                                    <span id="coin-cara-pct" class="text-white">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-6 rounded-full overflow-hidden flex relative">
+                                    <!-- Barra experimental -->
+                                    <div id="bar-cara-exp" class="bg-gradient-to-r from-amber-600 to-amber-400 h-full transition-all duration-300" style="width: 0%"></div>
+                                    <!-- Indicador de 50% teórico -->
+                                    <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-red-500 z-10" title="Teórico: 50%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Coroa -->
+                            <div>
+                                <div class="flex justify-between text-sm font-semibold mb-2">
+                                    <span class="text-slate-300"><i class="fa-solid fa-leaf mr-1"></i> Coroa (Experimental)</span>
+                                    <span id="coin-coroa-pct" class="text-white">0%</span>
+                                </div>
+                                <div class="w-full bg-slate-800 h-6 rounded-full overflow-hidden flex relative">
+                                    <!-- Barra experimental -->
+                                    <div id="bar-coroa-exp" class="bg-gradient-to-r from-slate-500 to-slate-300 h-full transition-all duration-300" style="width: 0%"></div>
+                                    <!-- Indicador de 50% teórico -->
+                                    <div class="absolute left-1/2 top-0 bottom-0 w-0.5 bg-red-500 z-10" title="Teórico: 50%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rodapé informativo/Dica didática -->
+                    <div class="mt-6 p-4 bg-slate-900/60 rounded-xl border border-slate-800/80 text-xs text-slate-400 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5"></i>
+                        <p>
+                            <strong class="text-slate-200">Dica Pedagógica:</strong> Pergunte aos alunos o que acontece com a barra quando lançamos apenas 1 ou 2 moedas. Em seguida, clique em "Lançar +1000" várias vezes consecutivas e observe a estabilização na linha vermelha (50%).
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: DADOS -->
+        <section id="tab-dados" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Configuração do Dado -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Experimento 02</span>
+                        <h2 class="text-2xl font-bold mt-1 text-white">Lançador de Dados</h2>
+                        <p class="text-slate-400 text-sm mt-2">
+                            Estude a distribuição de frequências utilizando um ou dois dados simultâneos. Veja como a soma cria padrões previsíveis.
+                        </p>
+
+                        <!-- Modo de Jogo -->
+                        <div class="mt-4">
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Quantidade de Dados</label>
+                            <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                                <button onclick="setDiceCount(1)" id="btn-dice-count-1" class="py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition-all">
+                                    1 Dado
+                                </button>
+                                <button onclick="setDiceCount(2)" id="btn-dice-count-2" class="py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all">
+                                    2 Dados (Soma)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Área de Visualização do Dado -->
+                        <div class="flex justify-center items-center gap-4 my-8 h-24">
+                            <!-- Dado 1 -->
+                            <div id="dice-visual-1" class="w-20 h-20 bg-white text-slate-950 rounded-2xl flex items-center justify-center font-bold text-3xl shadow-xl transition-all duration-150 transform">
+                                <i class="fa-solid fa-dice-one"></i>
+                            </div>
+                            <!-- Dado 2 -->
+                            <div id="dice-visual-2" class="w-20 h-20 bg-white text-slate-950 rounded-2xl hidden items-center justify-center font-bold text-3xl shadow-xl transition-all duration-150 transform">
+                                <i class="fa-solid fa-dice-one"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controles -->
+                    <div class="space-y-3">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="rollDice()" id="btn-roll-dice" class="bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white py-3 px-4 rounded-xl font-bold text-sm transition-all shadow-lg">
+                                Lançar 1x
+                            </button>
+                            <button onclick="simulateDice(50)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +50
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="simulateDice(500)" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +500
+                            </button>
+                            <button onclick="simulateDice(5000)" class="bg-slate-850 hover:bg-indigo-950 border border-indigo-500/30 active:scale-95 text-indigo-300 py-3 px-4 rounded-xl font-bold text-sm transition-all">
+                                Lançar +5000
+                            </button>
+                        </div>
+                        <button onclick="resetDice()" class="w-full bg-red-950/40 hover:bg-red-900/60 border border-red-900/50 text-red-400 py-2.5 rounded-xl font-semibold text-xs transition-all uppercase tracking-wider">
+                            <i class="fa-solid fa-trash-can mr-1"></i> Limpar Dados
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Gráfico de Distribuição -->
+                <div class="lg:col-span-2 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-white">Gráfico de Distribuição</h3>
+                            <span class="text-xs text-slate-400">Total de lançamentos: <strong id="dice-total" class="text-indigo-400">0</strong></span>
+                        </div>
+
+                        <!-- Gráfico Customizado em Barras Verticais -->
+                        <div class="h-64 flex items-end gap-1.5 sm:gap-3 border-b border-l border-slate-800 px-4 pb-2 relative" id="dice-chart-container">
+                            <!-- As barras serão injetadas via Javascript -->
+                        </div>
+
+                        <!-- Legenda de Eixo X -->
+                        <div class="flex justify-between px-4 mt-2 text-xs text-slate-400 font-bold" id="dice-chart-labels">
+                            <!-- Labels serão injetados pelo JS -->
+                        </div>
+                    </div>
+
+                    <!-- Dica Didática -->
+                    <div class="mt-6 p-4 bg-slate-900/60 rounded-xl border border-slate-800/80 text-xs text-slate-400">
+                        <span class="font-bold text-indigo-400 uppercase tracking-wider block mb-1">Para Discutir em Aula:</span>
+                        <p id="dice-explanation">
+                            Com 1 dado, cada número de 1 a 6 tem chance teórica igual de 1/6 (~16,6%). A barra de distribuição tende a ficar uniforme com o passar dos lançamentos.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: ROLETA -->
+        <section id="tab-roleta" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Configuração da Roleta -->
+                <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Experimento 03</span>
+                        <h2 class="text-2xl font-bold mt-1 text-white">Roleta de Áreas</h2>
+                        <p class="text-slate-400 text-sm mt-2">
+                            Configure os setores da roleta e investigue como fatias maiores têm maior probabilidade de serem escolhidas no giro aleatório.
+                        </p>
+
+                        <!-- Editor de Fatias -->
+                        <div class="mt-6 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Configurar Setores</label>
+                                <button onclick="addNewSector()" class="text-xs font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Adicionar
+                                </button>
+                            </div>
+
+                            <!-- Lista de Setores -->
+                            <div id="sectors-container" class="max-h-56 overflow-y-auto space-y-2 pr-1">
+                                <!-- Preenchido dinamicamente com inputs de fatias -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-900">
+                        <button onclick="spinWheel()" id="btn-spin" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white py-3.5 px-4 rounded-xl font-bold text-sm transition-all shadow-lg shadow-indigo-600/20">
+                            <i class="fa-solid fa-play mr-1.5"></i> Girar Roleta
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Visualização e Resultados da Roleta -->
+                <div class="lg:col-span-2 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <!-- Painel Esquerdo: Roleta Visual -->
+                    <div class="flex flex-col items-center justify-center relative">
+                        <!-- Seta indicadora -->
+                        <div class="absolute top-2 z-20 text-indigo-500 drop-shadow-[0_4px_6px_rgba(0,0,0,0.5)]">
+                            <i class="fa-solid fa-caret-down text-4xl"></i>
+                        </div>
+                        <!-- Canvas da Roleta -->
+                        <div class="relative w-64 h-64 mt-4 bg-slate-900 rounded-full flex items-center justify-center border-4 border-slate-800 shadow-inner overflow-hidden">
+                            <canvas id="wheel-canvas" width="250" height="250" class="transition-transform duration-1000 ease-out"></canvas>
+                        </div>
+                        <div id="winner-display" class="mt-4 text-center">
+                            <span class="text-xs text-slate-400 uppercase tracking-widest block">Resultado Anterior</span>
+                            <span id="winner-text" class="text-lg font-bold text-slate-300">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Painel Direito: Estatísticas -->
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg font-bold text-white">Estatísticas</h3>
+                            <button onclick="resetSpinnerStats()" class="text-xs text-red-400 hover:text-red-300 font-medium">Limpar Placar</button>
+                        </div>
+                        <p class="text-xs text-slate-400">Total de Giros: <span id="spinner-total" class="font-bold text-white">0</span></p>
+
+                        <!-- Lista de Estatísticas de Setor -->
+                        <div id="spinner-stats-list" class="space-y-3 max-h-72 overflow-y-auto pr-2">
+                            <!-- Gerado dinamicamente -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO: MONTY HALL -->
+        <section id="tab-monty" class="tab-content space-y-6">
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl">
+                <div class="max-w-3xl mx-auto text-center space-y-3">
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">O Paradoxo de Monty Hall</span>
+                    <h2 class="text-3xl font-extrabold text-white">Trocar ou não de porta?</h2>
+                    <p class="text-slate-400 text-sm">
+                        Imagine que você está em um programa de TV. Atrás de uma das 3 portas está um <strong>carro esportivo novinho</strong>; atrás das outras duas, há <strong>bodes</strong>. Escolha uma porta!
+                    </p>
+                </div>
+
+                <!-- Painel de Jogo -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-10 max-w-4xl mx-auto">
+                    <!-- Porta 1 -->
+                    <div onclick="selectDoor(1)" id="door-1" class="border-2 border-slate-800 hover:border-indigo-500 bg-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 transform hover:-translate-y-1 relative group">
+                        <div id="door-icon-1" class="text-slate-600 group-hover:text-indigo-400 text-6xl mb-4 transition-colors">
+                            <i class="fa-solid fa-door-closed"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-slate-200">Porta 1</h4>
+                        <span id="door-status-1" class="text-xs text-slate-500 mt-2">Fechada</span>
+                        <!-- Overlay do número -->
+                        <div class="absolute top-3 left-3 bg-slate-800 text-slate-400 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border border-slate-700">1</div>
+                    </div>
+
+                    <!-- Porta 2 -->
+                    <div onclick="selectDoor(2)" id="door-2" class="border-2 border-slate-800 hover:border-indigo-500 bg-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 transform hover:-translate-y-1 relative group">
+                        <div id="door-icon-2" class="text-slate-600 group-hover:text-indigo-400 text-6xl mb-4 transition-colors">
+                            <i class="fa-solid fa-door-closed"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-slate-200">Porta 2</h4>
+                        <span id="door-status-2" class="text-xs text-slate-500 mt-2">Fechada</span>
+                        <div class="absolute top-3 left-3 bg-slate-800 text-slate-400 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border border-slate-700">2</div>
+                    </div>
+
+                    <!-- Porta 3 -->
+                    <div onclick="selectDoor(3)" id="door-3" class="border-2 border-slate-800 hover:border-indigo-500 bg-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 transform hover:-translate-y-1 relative group">
+                        <div id="door-icon-3" class="text-slate-600 group-hover:text-indigo-400 text-6xl mb-4 transition-colors">
+                            <i class="fa-solid fa-door-closed"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-slate-200">Porta 3</h4>
+                        <span id="door-status-3" class="text-xs text-slate-500 mt-2">Fechada</span>
+                        <div class="absolute top-3 left-3 bg-slate-800 text-slate-400 w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs border border-slate-700">3</div>
+                    </div>
+                </div>
+
+                <!-- Caixa de Instruções e Ações Dinâmicas -->
+                <div class="bg-slate-900 rounded-2xl border border-slate-800 p-6 max-w-2xl mx-auto text-center space-y-4">
+                    <h3 id="monty-instruction-title" class="text-xl font-bold text-white">Escolha a sua primeira porta!</h3>
+                    <p id="monty-instruction-desc" class="text-slate-400 text-sm">Clique em uma das três portas acima para iniciar a rodada experimental do paradoxo.</p>
+                    
+                    <div id="monty-action-buttons" class="hidden justify-center gap-4">
+                        <button onclick="chooseToKeep()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all border border-slate-700 active:scale-95">
+                            Manter Porta
+                        </button>
+                        <button onclick="chooseToSwitch()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all shadow-md shadow-indigo-500/10 active:scale-95">
+                            Trocar Porta!
+                        </button>
+                    </div>
+
+                    <button id="monty-reset-btn" onclick="resetMontyGame()" class="hidden mx-auto bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm transition-all">
+                        Jogar Novamente
+                    </button>
+                </div>
+
+                <!-- Estatísticas Históricas da Sala -->
+                <div class="mt-8 border-t border-slate-900 pt-6 max-w-4xl mx-auto">
+                    <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400 text-center mb-4">Estatísticas Acumuladas deste Painel</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Estratégia: Manter -->
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-850 flex items-center justify-between">
+                            <div>
+                                <h5 class="font-bold text-slate-300 text-sm">Quando manteve a porta:</h5>
+                                <p class="text-xs text-slate-500">Vitórias / Total: <span id="keep-ratio">0 / 0</span></p>
+                            </div>
+                            <div class="text-right">
+                                <span id="keep-pct" class="text-2xl font-black text-slate-400">0%</span>
+                                <span class="text-[10px] block text-slate-500">Esperado Teórico: ~33.3%</span>
+                            </div>
+                        </div>
+
+                        <!-- Estratégia: Trocar -->
+                        <div class="bg-indigo-950/20 p-4 rounded-xl border border-indigo-900/30 flex items-center justify-between">
+                            <div>
+                                <h5 class="font-bold text-indigo-300 text-sm">Quando trocou de porta:</h5>
+                                <p class="text-xs text-slate-500">Vitórias / Total: <span id="switch-ratio">0 / 0</span></p>
+                            </div>
+                            <div class="text-right">
+                                <span id="switch-pct" class="text-2xl font-black text-indigo-400">0%</span>
+                                <span class="text-[10px] block text-indigo-400">Esperado Teórico: ~66.7%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Rodapé Geral -->
+    <footer class="bg-slate-950 border-t border-slate-900 text-center py-6 text-xs text-slate-500">
+        <p>Laboratório de Probabilidade desenvolvido para Apoio Pedagógico em Matemática. Totalmente editável e dinâmico.</p>
+    </footer>
+
+    <!-- LOGICA DO APLICATIVO -->
+    <script>
+        // --- GERENCIADOR DE ABAS ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-all";
+            });
+
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            const clickedBtn = document.getElementById(`btn-tab-${tabId}`);
+            clickedBtn.className = "tab-btn px-4 py-2 text-sm font-semibold rounded-lg transition-all bg-indigo-600 text-white shadow-sm";
+
+            // Se for aba roleta, renderizar o desenho inicial dela
+            if (tabId === 'roleta') {
+                drawWheel();
+            }
+        }
+
+
+        // --- SISTEMA DE CÁLCULO GERAL (ABA 1: CÁLCULOS) ---
+
+        // 1. Laplace / Urna Básica
+        function updateLaplaceCalculator() {
+            const red = parseInt(document.getElementById('input-red-balls').value);
+            const blue = parseInt(document.getElementById('input-blue-balls').value);
+            const total = red + blue;
+
+            document.getElementById('label-val-red').textContent = red;
+            document.getElementById('label-val-blue').textContent = blue;
+
+            // Renderizar as bolinhas dentro da urna visual
+            const container = document.getElementById('urn-visual-laplace');
+            container.innerHTML = '';
+            
+            if (total === 0) {
+                container.innerHTML = `<span class="text-slate-500 text-xs py-4">Urna vazia! Adicione bolas acima.</span>`;
+            }
+
+            for (let i = 0; i < red; i++) {
+                container.innerHTML += `<div class="w-6 h-6 rounded-full bg-red-500 border border-white/20 shadow-md transform hover:scale-110 transition-transform"></div>`;
+            }
+            for (let i = 0; i < blue; i++) {
+                container.innerHTML += `<div class="w-6 h-6 rounded-full bg-blue-500 border border-white/20 shadow-md transform hover:scale-110 transition-transform"></div>`;
+            }
+
+            // Atualizar os cálculos da fórmula
+            document.getElementById('fraction-num').textContent = red;
+            document.getElementById('fraction-den').textContent = total;
+
+            const decimal = total > 0 ? (red / total) : 0;
+            const pct = total > 0 ? (decimal * 100) : 0;
+
+            document.getElementById('decimal-result').textContent = decimal.toFixed(3);
+            document.getElementById('percent-result').textContent = pct.toFixed(1) + '%';
+        }
+
+        function drawOneLaplaceBall() {
+            const red = parseInt(document.getElementById('input-red-balls').value);
+            const blue = parseInt(document.getElementById('input-blue-balls').value);
+            const total = red + blue;
+            const display = document.getElementById('laplace-draw-result');
+
+            if (total === 0) {
+                display.innerHTML = `<span class="text-red-400">Adicione bolas na urna!</span>`;
+                return;
+            }
+
+            display.textContent = 'Sorteando...';
+            
+            setTimeout(() => {
+                const rand = Math.random() * total;
+                if (rand < red) {
+                    display.innerHTML = `Resultado: <strong class="text-red-400"><i class="fa-solid fa-circle"></i> Vermelha</strong>`;
+                } else {
+                    display.innerHTML = `Resultado: <strong class="text-blue-400"><i class="fa-solid fa-circle"></i> Azul</strong>`;
+                }
+            }, 300);
+        }
+
+
+        // 2. Venn / Regra da Adição
+        let vennIsMutuallyExclusive = false;
+
+        function setVennMutuallyExclusive(val) {
+            vennIsMutuallyExclusive = val;
+            
+            document.getElementById('btn-venn-mut-yes').className = val ? "py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+            document.getElementById('btn-venn-mut-no').className = !val ? "py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+
+            const interContainer = document.getElementById('container-venn-intersection');
+            if (val) {
+                interContainer.classList.add('hidden');
+            } else {
+                interContainer.classList.remove('hidden');
+            }
+            updateVennCalculator();
+        }
+
+        function updateVennCalculator() {
+            let pa = parseInt(document.getElementById('input-venn-a').value);
+            let pb = parseInt(document.getElementById('input-venn-b').value);
+            let pInter = vennIsMutuallyExclusive ? 0 : parseInt(document.getElementById('input-venn-inter').value);
+
+            // Validações lógicas (a interseção não pode ser maior do que qualquer um dos círculos sozinhos)
+            if (pInter > pa) {
+                pInter = pa;
+                document.getElementById('input-venn-inter').value = pInter;
+            }
+            if (pInter > pb) {
+                pInter = pb;
+                document.getElementById('input-venn-inter').value = pInter;
+            }
+
+            // Garante que a soma total (A + B - Interseção) não exceda 100% (Limitação do Espaço Amostral)
+            if (pa + pb - pInter > 100) {
+                // Ajusta proporcionalmente para não estourar o limite de representação
+                const diff = (pa + pb - pInter) - 100;
+                if (pa > pb) pa -= diff;
+                else pb -= diff;
+                
+                document.getElementById('input-venn-a').value = pa;
+                document.getElementById('input-venn-b').value = pb;
+            }
+
+            document.getElementById('label-venn-a').textContent = pa + '%';
+            document.getElementById('label-venn-b').textContent = pb + '%';
+            document.getElementById('label-venn-inter').textContent = pInter + '%';
+
+            // Ajustar o SVG com base nas porcentagens
+            // O círculo esquerdo (A) fixa cx=120. O círculo direito (B) varia de acordo com a interseção.
+            const circA = document.getElementById('svg-circle-a');
+            const circB = document.getElementById('svg-circle-b');
+            const textA = document.getElementById('svg-text-a');
+            const textB = document.getElementById('svg-text-b');
+            const textInter = document.getElementById('svg-text-inter');
+
+            // Determinar o Raio relativo com base nas chances (limitar entre min de 25 e max de 55)
+            const rA = 25 + (pa / 100) * 30;
+            const rB = 25 + (pb / 100) * 30;
+
+            circA.setAttribute('r', rA);
+            circB.setAttribute('r', rB);
+
+            // Distância entre os círculos diminui à medida que a interseção aumenta
+            // Se for mutuamente excludente, eles se afastam totalmente
+            let separation = 100; // Totalmente distantes
+            if (!vennIsMutuallyExclusive) {
+                // Reduz distância à medida que cresce pInter (de 0 a 40)
+                separation = 100 - (pInter / 40) * 45; 
+            }
+
+            const cxA = 150 - separation / 2;
+            const cxB = 150 + separation / 2;
+
+            circA.setAttribute('cx', cxA);
+            circB.setAttribute('cx', cxB);
+
+            textA.setAttribute('x', cxA - rA/3);
+            textB.setAttribute('x', cxB + rB/3);
+
+            // Atualizar fórmulas numéricas
+            document.getElementById('venn-calc-a').textContent = pa + '%';
+            document.getElementById('venn-calc-b').textContent = pb + '%';
+            
+            if (vennIsMutuallyExclusive) {
+                document.getElementById('venn-calc-sign').textContent = '';
+                document.getElementById('venn-calc-inter').textContent = '';
+                document.getElementById('venn-calc-final').textContent = (pa + pb) + '%';
+                textInter.classList.add('hidden');
+            } else {
+                document.getElementById('venn-calc-sign').textContent = '-';
+                document.getElementById('venn-calc-inter').textContent = pInter + '%';
+                document.getElementById('venn-calc-final').textContent = (pa + pb - pInter) + '%';
+                
+                if (pInter > 5) {
+                    textInter.classList.remove('hidden');
+                    textInter.setAttribute('x', 150);
+                } else {
+                    textInter.classList.add('hidden');
+                }
+            }
+        }
+
+
+        // 3. Multiplicação e Condicional (Árvore de Decisão)
+        let treeWithReplacement = false; // Começa como dependente (Sem Reposição), pois é mais instrutivo pedagogicamente
+
+        function setTreeReplacement(val) {
+            treeWithReplacement = val;
+
+            document.getElementById('btn-tree-rep-yes').className = val ? "px-4 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+            document.getElementById('btn-tree-rep-no').className = !val ? "px-4 py-1.5 text-xs font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "px-4 py-1.5 text-xs font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+
+            updateTreeCalculator();
+        }
+
+        function updateTreeCalculator() {
+            const red = parseInt(document.getElementById('input-tree-red').value);
+            const blue = parseInt(document.getElementById('input-tree-blue').value);
+            const total = red + blue;
+
+            document.getElementById('label-tree-red').textContent = red;
+            document.getElementById('label-tree-blue').textContent = blue;
+
+            document.getElementById('tree-root-label').textContent = `${total} Bolas (V:${red}|A:${blue})`;
+
+            // 1º Sorteio
+            const pV1 = red / total;
+            const pA1 = blue / total;
+
+            document.getElementById('tree-branch1-prob').textContent = `P = ${red}/${total}`;
+            document.getElementById('tree-branch2-prob').textContent = `P = ${blue}/${total}`;
+
+            // 2º Sorteio
+            let pV2_givenV1, pA2_givenV1;
+            let pV2_givenA1, pA2_givenA1;
+
+            if (treeWithReplacement) {
+                // COM REPOSIÇÃO - Os dados não mudam
+                pV2_givenV1 = red / total;
+                pA2_givenV1 = blue / total;
+                pV2_givenA1 = red / total;
+                pA2_givenA1 = blue / total;
+
+                document.getElementById('tree-v-v-prob').textContent = `P = ${red}/${total}`;
+                document.getElementById('tree-v-a-prob').textContent = `P = ${blue}/${total}`;
+                document.getElementById('tree-a-v-prob').textContent = `P = ${red}/${total}`;
+                document.getElementById('tree-a-a-prob').textContent = `P = ${blue}/${total}`;
+
+                document.getElementById('tree-math-text').innerHTML = `Qual a chance de tirar <strong class="text-red-400">Vermelha e Vermelha</strong>? (Eventos Independentes)`;
+                
+                const finalVV_pct = (pV1 * pV2_givenV1 * 100).toFixed(1);
+                document.getElementById('tree-math-formula').textContent = `P(V₁ ∩ V₂) = P(V₁) × P(V₂) = ${red}/${total} × ${red}/${total} = ${finalVV_pct}%`;
+
+            } else {
+                // SEM REPOSIÇÃO - Os dados se alteram para o segundo sorteio
+                pV2_givenV1 = (red - 1) / (total - 1);
+                pA2_givenV1 = blue / (total - 1);
+
+                pV2_givenA1 = red / (total - 1);
+                pA2_givenA1 = (blue - 1) / (total - 1);
+
+                document.getElementById('tree-v-v-prob').textContent = `P = ${red-1}/${total-1}`;
+                document.getElementById('tree-v-a-prob').textContent = `P = ${blue}/${total-1}`;
+                document.getElementById('tree-a-v-prob').textContent = `P = ${red}/${total-1}`;
+                document.getElementById('tree-a-a-prob').textContent = `P = ${blue-1}/${total-1}`;
+
+                document.getElementById('tree-math-text').innerHTML = `Qual a chance de tirar <strong class="text-red-400">Vermelha e Vermelha</strong>? (Eventos Dependentes)`;
+                
+                const finalVV_pct = (pV1 * pV2_givenV1 * 100).toFixed(1);
+                document.getElementById('tree-math-formula').textContent = `P(V₁ ∩ V₂) = P(V₁) × P(V₂|V₁) = ${red}/${total} × ${red-1}/${total-1} = ${finalVV_pct}%`;
+            }
+
+            // Calcular Probabilidades Finais combinadas (Multiplicação dos Ramos)
+            const pVV = pV1 * pV2_givenV1 * 100;
+            const pVA = pV1 * pA2_givenV1 * 100;
+            const pAV = pA1 * pV2_givenA1 * 100;
+            const pAA = pA1 * pA2_givenA1 * 100;
+
+            document.getElementById('tree-result-vv').textContent = `Final = ${pVV.toFixed(1)}%`;
+            document.getElementById('tree-result-va').textContent = `Final = ${pVA.toFixed(1)}%`;
+            document.getElementById('tree-result-av').textContent = `Final = ${pAV.toFixed(1)}%`;
+            document.getElementById('tree-result-aa').textContent = `Final = ${pAA.toFixed(1)}%`;
+        }
+
+
+
+        // --- SISTEMA 1: MOEDAS ---
+        let coinStats = {
+            total: 0,
+            caras: 0,
+            coroas: 0
+        };
+
+        function flipCoin() {
+            const coinEl = document.getElementById('interactive-coin');
+            coinEl.classList.remove('flip-cara', 'flip-coroa');
+            void coinEl.offsetWidth; // Força reflow
+
+            const isCara = Math.random() < 0.5;
+            
+            if (isCara) {
+                coinEl.classList.add('flip-cara');
+                setTimeout(() => { updateCoinStats(1, 0); }, 600);
+            } else {
+                coinEl.classList.add('flip-coroa');
+                setTimeout(() => { updateCoinStats(0, 1); }, 600);
+            }
+        }
+
+        function simulateCoins(amount) {
+            let addCaras = 0;
+            let addCoroas = 0;
+            for(let i = 0; i < amount; i++) {
+                if (Math.random() < 0.5) {
+                    addCaras++;
+                } else {
+                    addCoroas++;
+                }
+            }
+            updateCoinStats(addCaras, addCoroas);
+        }
+
+        function updateCoinStats(caras, coroas) {
+            coinStats.caras += caras;
+            coinStats.coroas += coroas;
+            coinStats.total = coinStats.caras + coinStats.coroas;
+
+            document.getElementById('coin-total').textContent = coinStats.total.toLocaleString();
+            document.getElementById('coin-caras-count').textContent = coinStats.caras.toLocaleString();
+            document.getElementById('coin-coroas-count').textContent = coinStats.coroas.toLocaleString();
+
+            const carasPct = coinStats.total > 0 ? ((coinStats.caras / coinStats.total) * 100).toFixed(1) : 0;
+            const coroasPct = coinStats.total > 0 ? ((coinStats.coroas / coinStats.total) * 100).toFixed(1) : 0;
+
+            document.getElementById('coin-cara-pct').textContent = carasPct + '%';
+            document.getElementById('coin-coroa-pct').textContent = coroasPct + '%';
+
+            document.getElementById('bar-cara-exp').style.width = carasPct + '%';
+            document.getElementById('bar-coroa-exp').style.width = coroasPct + '%';
+        }
+
+        function resetCoins() {
+            coinStats = { total: 0, caras: 0, coroas: 0 };
+            updateCoinStats(0, 0);
+            const coinEl = document.getElementById('interactive-coin');
+            coinEl.classList.remove('flip-cara', 'flip-coroa');
+        }
+
+
+        // --- SISTEMA 2: DADOS ---
+        let currentDiceMode = 1;
+        let diceStats = {};
+
+        function initDiceStats() {
+            diceStats = {};
+            const min = currentDiceMode === 1 ? 1 : 2;
+            const max = currentDiceMode === 1 ? 6 : 12;
+            for (let i = min; i <= max; i++) {
+                diceStats[i] = 0;
+            }
+        }
+
+        function setDiceCount(num) {
+            currentDiceMode = num;
+            document.getElementById('btn-dice-count-1').className = num === 1 ? "py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+            document.getElementById('btn-dice-count-2').className = num === 2 ? "py-2 text-sm font-semibold rounded-lg bg-indigo-600 text-white transition-all" : "py-2 text-sm font-semibold rounded-lg text-slate-400 hover:text-white transition-all";
+            
+            if (num === 2) {
+                document.getElementById('dice-visual-2').classList.remove('hidden');
+                document.getElementById('dice-visual-2').classList.add('flex');
+                document.getElementById('dice-explanation').innerHTML = "Com 2 dados, a soma varia de 2 a 12. O número 7 possui mais caminhos de soma possíveis (1+6, 2+5, 3+4...) tendo chance de ~16,6% (6/36). Conforme você lança mais dados, uma curva triangular perfeita se molda!";
+            } else {
+                document.getElementById('dice-visual-2').classList.add('hidden');
+                document.getElementById('dice-visual-2').classList.remove('flex');
+                document.getElementById('dice-explanation').innerHTML = "Com 1 dado, cada número de 1 a 6 tem chance teórica igual de 1/6 (~16,6%). A barra de distribuição tende a ficar uniforme com o passar dos lançamentos.";
+            }
+
+            resetDice();
+        }
+
+        const diceIcons = {
+            1: "fa-dice-one",
+            2: "fa-dice-two",
+            3: "fa-dice-three",
+            4: "fa-dice-four",
+            5: "fa-dice-five",
+            6: "fa-dice-six"
+        };
+
+        function rollDice() {
+            const d1 = document.getElementById('dice-visual-1');
+            const d2 = document.getElementById('dice-visual-2');
+            
+            d1.classList.add('rotate-12', 'scale-90');
+            d2.classList.add('-rotate-12', 'scale-90');
+
+            setTimeout(() => {
+                d1.classList.remove('rotate-12', 'scale-90');
+                d2.classList.remove('-rotate-12', 'scale-90');
+
+                const val1 = Math.floor(Math.random() * 6) + 1;
+                d1.innerHTML = `<i class="fa-solid ${diceIcons[val1]} text-4xl"></i>`;
+
+                if (currentDiceMode === 2) {
+                    const val2 = Math.floor(Math.random() * 6) + 1;
+                    d2.innerHTML = `<i class="fa-solid ${diceIcons[val2]} text-4xl"></i>`;
+                    const soma = val1 + val2;
+                    diceStats[soma] = (diceStats[soma] || 0) + 1;
+                } else {
+                    diceStats[val1] = (diceStats[val1] || 0) + 1;
+                }
+                renderDiceChart();
+            }, 150);
+        }
+
+        function simulateDice(times) {
+            for(let i=0; i<times; i++) {
+                const val1 = Math.floor(Math.random() * 6) + 1;
+                if (currentDiceMode === 2) {
+                    const val2 = Math.floor(Math.random() * 6) + 1;
+                    const soma = val1 + val2;
+                    diceStats[soma] = (diceStats[soma] || 0) + 1;
+                } else {
+                    diceStats[val1] = (diceStats[val1] || 0) + 1;
+                }
+            }
+            renderDiceChart();
+        }
+
+        function renderDiceChart() {
+            const container = document.getElementById('dice-chart-container');
+            const labelContainer = document.getElementById('dice-chart-labels');
+            container.innerHTML = '';
+            labelContainer.innerHTML = '';
+
+            let total = 0;
+            let maxCount = 0;
+            const keys = Object.keys(diceStats).map(Number).sort((a,b)=>a-b);
+
+            keys.forEach(k => {
+                total += diceStats[k];
+                if (diceStats[k] > maxCount) maxCount = diceStats[k];
+            });
+
+            document.getElementById('dice-total').textContent = total.toLocaleString();
+
+            keys.forEach(k => {
+                const count = diceStats[k];
+                const pct = total > 0 ? (count / total * 100).toFixed(1) : 0;
+                const heightPct = maxCount > 0 ? (count / maxCount * 85) : 0;
+
+                const barColumn = document.createElement('div');
+                barColumn.className = "flex-grow flex flex-col justify-end items-center h-full group relative";
+                
+                const tooltip = `
+                    <div class="absolute bottom-full mb-2 bg-slate-950 text-white border border-slate-800 text-[10px] rounded p-2 opacity-0 group-hover:opacity-100 pointer-events-none transition-all z-20 shadow-xl whitespace-nowrap text-center">
+                        Soma: <strong class="text-indigo-400">${k}</strong><br>
+                        Lançamentos: ${count}<br>
+                        Frequência: ${pct}%
+                    </div>
+                `;
+
+                barColumn.innerHTML = `
+                    ${tooltip}
+                    <div class="w-full bg-indigo-600 group-hover:bg-indigo-400 rounded-t-md transition-all duration-300" style="height: ${heightPct}%"></div>
+                `;
+                container.appendChild(barColumn);
+
+                const label = document.createElement('div');
+                label.className = "flex-grow text-center text-[10px] sm:text-xs font-bold text-slate-400";
+                label.textContent = k;
+                labelContainer.appendChild(label);
+            });
+        }
+
+        function resetDice() {
+            initDiceStats();
+            renderDiceChart();
+        }
+
+
+        // --- SISTEMA 3: ROLETA ---
+        let sectors = [
+            { id: 1, label: "Vermelho", weight: 3, color: "#ef4444", count: 0 },
+            { id: 2, label: "Azul", weight: 2, color: "#3b82f6", count: 0 },
+            { id: 3, label: "Verde", weight: 1, color: "#10b981", count: 0 },
+            { id: 4, label: "Amarelo", weight: 4, color: "#eab308", count: 0 }
+        ];
+        let totalSpins = 0;
+        let isSpinning = false;
+
+        function renderSectorsList() {
+            const container = document.getElementById('sectors-container');
+            container.innerHTML = '';
+
+            sectors.forEach((sec, idx) => {
+                const div = document.createElement('div');
+                div.className = "flex items-center gap-2 bg-slate-900 p-2 rounded-xl border border-slate-800";
+                div.innerHTML = `
+                    <div class="w-4 h-4 rounded-full border border-slate-700" style="background-color: ${sec.color}"></div>
+                    <input type="text" value="${sec.label}" onchange="updateSectorLabel(${sec.id}, this.value)" class="bg-transparent text-sm text-slate-100 focus:outline-none w-24 border-b border-slate-800 focus:border-indigo-500 font-semibold" placeholder="Nome">
+                    <span class="text-xs text-slate-400 ml-auto">Peso:</span>
+                    <input type="number" min="1" value="${sec.weight}" onchange="updateSectorWeight(${sec.id}, this.value)" class="bg-slate-950 text-indigo-400 w-12 text-center text-sm font-bold rounded-lg border border-slate-800 p-1">
+                    <button onclick="deleteSector(${sec.id})" class="text-red-400 hover:text-red-300 p-1 text-xs">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            drawWheel();
+            renderSpinnerStats();
+        }
+
+        function updateSectorLabel(id, val) {
+            const sec = sectors.find(s => s.id === id);
+            if (sec) sec.label = val;
+            drawWheel();
+            renderSpinnerStats();
+        }
+
+        function updateSectorWeight(id, val) {
+            const sec = sectors.find(s => s.id === id);
+            if (sec) sec.weight = Math.max(1, parseInt(val) || 1);
+            drawWheel();
+            renderSpinnerStats();
+        }
+
+        const colorsPool = ["#ef4444", "#3b82f6", "#10b981", "#eab308", "#a855f7", "#ec4899", "#14b8a6", "#f97316"];
+        function addNewSector() {
+            const nextId = sectors.length > 0 ? Math.max(...sectors.map(s => s.id)) + 1 : 1;
+            const randomColor = colorsPool[nextId % colorsPool.length];
+            sectors.push({
+                id: nextId,
+                label: `Fatia ${nextId}`,
+                weight: 1,
+                color: randomColor,
+                count: 0
+            });
+            renderSectorsList();
+        }
+
+        function deleteSector(id) {
+            if (sectors.length <= 1) return;
+            sectors = sectors.filter(s => s.id !== id);
+            renderSectorsList();
+        }
+
+        function getSectorsSum() {
+            return sectors.reduce((acc, s) => acc + s.weight, 0);
+        }
+
+        function drawWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            if(!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const totalWeight = getSectorsSum();
+            let startAngle = 0;
+
+            sectors.forEach(sec => {
+                const sliceAngle = (sec.weight / totalWeight) * 2 * Math.PI;
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, radius, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+
+                ctx.fillStyle = sec.color;
+                ctx.fill();
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.shadowColor = 'rgba(0,0,0,0.8)';
+                ctx.shadowBlur = 4;
+                ctx.textAlign = 'right';
+                const shortLabel = sec.label.length > 8 ? sec.label.substring(0, 7) + '..' : sec.label;
+                ctx.fillText(shortLabel, radius - 15, 4);
+                ctx.restore();
+
+                startAngle += sliceAngle;
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 14, 0, 2 * Math.PI);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function spinWheel() {
+            if (isSpinning || sectors.length === 0) return;
+            isSpinning = true;
+
+            const totalWeight = getSectorsSum();
+            const randomVal = Math.random() * totalWeight;
+
+            let currentSum = 0;
+            let winner = null;
+            for (let i = 0; i < sectors.length; i++) {
+                currentSum += sectors[i].weight;
+                if (randomVal <= currentSum) {
+                    winner = sectors[i];
+                    break;
+                }
+            }
+
+            const canvas = document.getElementById('wheel-canvas');
+            const randomSpinDegrees = 1440 + Math.random() * 360;
+            canvas.style.transform = `rotate(${randomSpinDegrees}deg)`;
+
+            setTimeout(() => {
+                isSpinning = false;
+                winner.count++;
+                totalSpins++;
+
+                document.getElementById('winner-text').textContent = winner.label;
+                document.getElementById('winner-text').style.color = winner.color;
+
+                canvas.style.transition = 'none';
+                canvas.style.transform = 'rotate(0deg)';
+                void canvas.offsetHeight;
+                canvas.style.transition = 'transform 1.5s ease-out';
+
+                renderSpinnerStats();
+                drawWheel();
+            }, 1000);
+        }
+
+        function renderSpinnerStats() {
+            const element = document.getElementById('spinner-total');
+            if(element) element.textContent = totalSpins.toLocaleString();
+            
+            const list = document.getElementById('spinner-stats-list');
+            if(!list) return;
+            list.innerHTML = '';
+
+            const totalWeight = getSectorsSum();
+
+            sectors.forEach(sec => {
+                const theoreticalPct = totalWeight > 0 ? ((sec.weight / totalWeight) * 100).toFixed(1) : 0;
+                const experimentalPct = totalSpins > 0 ? ((sec.count / totalSpins) * 100).toFixed(1) : 0;
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-900/80 p-3 rounded-xl border border-slate-800 flex flex-col gap-1 text-xs";
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-slate-200" style="color: ${sec.color}">${sec.label}</span>
+                        <span class="font-semibold text-slate-400">Giros: ${sec.count}</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px] mt-1 text-slate-400">
+                        <div>Teórico: <strong class="text-slate-300">${theoreticalPct}%</strong></div>
+                        <div class="text-right">Prático: <strong class="text-indigo-400">${experimentalPct}%</strong></div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function resetSpinnerStats() {
+            totalSpins = 0;
+            sectors.forEach(s => s.count = 0);
+            document.getElementById('winner-text').textContent = '-';
+            document.getElementById('winner-text').style.color = '#cbd5e1';
+            renderSpinnerStats();
+        }
+
+
+        // --- SISTEMA 4: MONTY HALL ---
+        let montyState = {
+            gameState: "CHOOSE",
+            winningDoor: 1,
+            chosenDoor: null,
+            revealedDoor: null,
+            keepWins: 0,
+            keepTotal: 0,
+            switchWins: 0,
+            switchTotal: 0
+        };
+
+        function resetMontyGame() {
+            montyState.gameState = "CHOOSE";
+            montyState.winningDoor = Math.floor(Math.random() * 3) + 1;
+            montyState.chosenDoor = null;
+            montyState.revealedDoor = null;
+
+            for (let i = 1; i <= 3; i++) {
+                const door = document.getElementById(`door-${i}`);
+                const icon = document.getElementById(`door-icon-${i}`);
+                const status = document.getElementById(`door-status-${i}`);
+                
+                door.className = "border-2 border-slate-800 hover:border-indigo-500 bg-slate-900 rounded-2xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 transform hover:-translate-y-1 relative group";
+                icon.className = "text-slate-600 group-hover:text-indigo-400 text-6xl mb-4 transition-colors";
+                icon.innerHTML = `<i class="fa-solid fa-door-closed"></i>`;
+                status.textContent = "Fechada";
+            }
+
+            document.getElementById('monty-instruction-title').textContent = "Escolha a sua primeira porta!";
+            document.getElementById('monty-instruction-title').className = "text-xl font-bold text-white";
+            document.getElementById('monty-instruction-desc').textContent = "Clique em uma das três portas acima para iniciar o jogo.";
+            document.getElementById('monty-action-buttons').classList.add('hidden');
+            document.getElementById('monty-action-buttons').classList.remove('flex');
+            document.getElementById('monty-reset-btn').classList.add('hidden');
+        }
+
+        function selectDoor(num) {
+            if (montyState.gameState !== "CHOOSE") return;
+
+            montyState.chosenDoor = num;
+            
+            document.getElementById(`door-${num}`).classList.remove('border-slate-800');
+            document.getElementById(`door-${num}`).classList.add('border-indigo-500', 'ring-2', 'ring-indigo-500/30');
+            document.getElementById(`door-status-${num}`).textContent = "Selecionada";
+
+            let possibleOpenDoors = [1, 2, 3].filter(d => d !== num && d !== montyState.winningDoor);
+            montyState.revealedDoor = possibleOpenDoors[Math.floor(Math.random() * possibleOpenDoors.length)];
+
+            setTimeout(() => {
+                const openedDoor = document.getElementById(`door-${montyState.revealedDoor}`);
+                openedDoor.classList.remove('hover:border-indigo-500', 'cursor-pointer');
+                openedDoor.classList.add('border-red-900/50', 'bg-red-950/10');
+                
+                const icon = document.getElementById(`door-icon-${montyState.revealedDoor}`);
+                icon.innerHTML = `<i class="fa-solid fa-cow text-red-500/80"></i>`;
+                icon.className = "text-red-500 text-6xl mb-4";
+                
+                document.getElementById(`door-status-${montyState.revealedDoor}`).textContent = "Bode Revelado!";
+
+                montyState.gameState = "ACTION";
+                document.getElementById('monty-instruction-title').textContent = `Monty Hall abriu a Porta ${montyState.revealedDoor}!`;
+                document.getElementById('monty-instruction-title').className = "text-xl font-bold text-amber-400";
+                document.getElementById('monty-instruction-desc').innerHTML = `Lá dentro há um bode! Agora, resta apenas a sua porta escolhida e a outra fechada. <strong>Você deseja Manter a sua porta ou Trocar?</strong>`;
+                
+                document.getElementById('monty-action-buttons').classList.remove('hidden');
+                document.getElementById('monty-action-buttons').classList.add('flex');
+            }, 600);
+        }
+
+        function chooseToKeep() {
+            endMontyGame(false);
+        }
+
+        function chooseToSwitch() {
+            endMontyGame(true);
+        }
+
+        function endMontyGame(didSwitch) {
+            montyState.gameState = "REVEALED";
+            document.getElementById('monty-action-buttons').classList.add('hidden');
+            document.getElementById('monty-action-buttons').classList.remove('flex');
+
+            let finalDoor = montyState.chosenDoor;
+            if (didSwitch) {
+                finalDoor = [1, 2, 3].find(d => d !== montyState.chosenDoor && d !== montyState.revealedDoor);
+            }
+
+            const won = finalDoor === montyState.winningDoor;
+
+            if (didSwitch) {
+                montyState.switchTotal++;
+                if (won) montyState.switchWins++;
+            } else {
+                montyState.keepTotal++;
+                if (won) montyState.keepWins++;
+            }
+
+            for (let i = 1; i <= 3; i++) {
+                const icon = document.getElementById(`door-icon-${i}`);
+                const door = document.getElementById(`door-${i}`);
+                door.classList.remove('ring-2', 'ring-indigo-500/30', 'border-indigo-500');
+
+                if (i === montyState.winningDoor) {
+                    icon.innerHTML = `<i class="fa-solid fa-car-side text-emerald-400"></i>`;
+                    icon.className = "text-emerald-400 text-6xl mb-4";
+                    document.getElementById(`door-status-${i}`).textContent = "Prêmio: CARRO!";
+                    door.className = "border-2 border-emerald-500/40 bg-emerald-950/10 rounded-2xl p-6 flex flex-col items-center justify-center relative";
+                } else if (i !== montyState.revealedDoor) {
+                    icon.innerHTML = `<i class="fa-solid fa-cow text-red-500/60"></i>`;
+                    icon.className = "text-red-500/60 text-6xl mb-4";
+                    document.getElementById(`door-status-${i}`).textContent = "Bode";
+                    door.className = "border-2 border-red-950/50 bg-red-950/10 rounded-2xl p-6 flex flex-col items-center justify-center relative";
+                }
+            }
+
+            const titleEl = document.getElementById('monty-instruction-title');
+            if (won) {
+                titleEl.textContent = "Parabéns! Você ganhou o Carro Esportivo! 🚗";
+                titleEl.className = "text-2xl font-extrabold text-emerald-400";
+            } else {
+                titleEl.textContent = "Que pena, você achou um Bode! 🐐";
+                titleEl.className = "text-2xl font-extrabold text-red-400";
+            }
+
+            document.getElementById('monty-instruction-desc').innerHTML = didSwitch 
+                ? `Você optou por <strong class="text-white">Trocar</strong> para a Porta ${finalDoor}.` 
+                : `Você optou por <strong class="text-white">Manter</strong> a Porta ${finalDoor}.`;
+
+            document.getElementById('monty-reset-btn').classList.remove('hidden');
+
+            updateMontyStats();
+        }
+
+        function updateMontyStats() {
+            const keepRatio = document.getElementById('keep-ratio');
+            const keepPct = document.getElementById('keep-pct');
+            const switchRatio = document.getElementById('switch-ratio');
+            const switchPct = document.getElementById('switch-pct');
+
+            keepRatio.textContent = `${montyState.keepWins} / ${montyState.keepTotal}`;
+            keepPct.textContent = montyState.keepTotal > 0 ? ((montyState.keepWins / montyState.keepTotal) * 100).toFixed(0) + '%' : '0%';
+
+            switchRatio.textContent = `${montyState.switchWins} / ${montyState.switchTotal}`;
+            switchPct.textContent = montyState.switchTotal > 0 ? ((montyState.switchWins / montyState.switchTotal) * 100).toFixed(0) + '%' : '0%';
+        }
+
+
+        // --- INICIALIZAÇÃO GERAL ---
+        window.onload = function() {
+            // Inicializar aba cálculos
+            updateLaplaceCalculator();
+            updateVennCalculator();
+            updateTreeCalculator();
+
+            // Outras abas
+            resetCoins();
+            setDiceCount(1);
+            renderSectorsList();
+            resetMontyGame();
+        };
+    </script>
+</body>
+</html>
